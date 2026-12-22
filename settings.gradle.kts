@@ -19,7 +19,7 @@ dependencyResolutionManagement {
         }
     }
 }
-rootProject.name = "Catima"
+rootProject.name = "MoCatima"
 include(":app")
 include(":wear")
 include(":shared")

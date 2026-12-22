@@ -1,3 +1,22 @@
+# MoCatima
+
+![MoCatima](assets/MoCatima-banner.png)
+
+MoCatima is simply a fork of [Catima](https://github.com/CatimaLoyalty/Android) for some UI improvements. It retains the GPLv3+ license.
+
+Versions use the upstream version plus a fork revision: **2.46.1.1**. Increment the fourth number for each fork release; reset it to 1 after updating upstream. Android versionCode increases independently by two.
+
+Package: me.alidonet.mocatima (debug: me.alidonet.mocatima.debug). This installs separately from Catima Modern; export and import cards to migrate.
+
+Build and export: gradlew.bat :app:exportMoCatimaApk. This produces a development-signed APK in dist.
+
+For a signed FOSS release, run `./build-release.ps1` from the repository root in PowerShell. It builds, signs and verifies `dist/MoCatima-<version>-foss-release.apk`. Use `-InitializeKey` only for the first release. Keep a secure backup of the entire Git-ignored `.signing` directory (keystore and password file). Reuse that key and applicationId and increase versionCode for every update. Release installs separately from debug; transfer cards through export/import.
+
+## Artwork credits
+
+The MoCatima logo is based on the Catima logo contributed by [il-Luca](https://github.com/il-Luca) and [Aeven-Dev](https://github.com/aeven-dev), based on the original logo by [Rose (TangentFoxy)](https://github.com/TangentFoxy). Original feature graphic: [Ziad OUALHADJ](https://github.com/ziadOUA). New graphics use the supplied logo and cream background. Screenshots remain unchanged.
+
+## Upstream Catima documentation (store links and badges refer to upstream)
 # Catima
 
 Copylefted libre software (GPLv3+) card management app for Android 6.0 and up.
@@ -24,7 +43,7 @@ Copylefted libre software (GPLv3+) card management app for Android 6.0 and up.
 <a href="https://play.google.com/store/apps/details?id=me.hackerchick.catima" target="_blank">
 <img src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png" alt="Get it on Google Play" height="90"/></a>
 
-[![Feature graphic](https://github.com/CatimaLoyalty/Android/raw/main/fastlane/metadata/android/en-US/images/featureGraphic.png)](https://catima.app/)
+![MoCatima — Modern Catima. More Catima.](assets/MoCatima-banner.png)
 
 Stores your store loyalty and membership cards on your device, instead of having to carry them around.
 

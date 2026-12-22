@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Catima</string>
+    <string name="app_name">MoCatima</string>
     <string name="no_cards">Nenalezeny žádné karty.\nOtevřete aplikaci Catima na telefonu pro přidání karet.</string>
     <string name="phone_not_connected">Nepodařilo se spojit s aplikací Catima na vašem telefonu.\nUjistěte se, že na vašem telefonu běží aplikace Catima, vaše hodinky jsou připojeny a v nastavení Catima je povolena podpora Wear OS.</string>
     <string name="loading_cards">Načítání karet…</string>

@@ -16,11 +16,11 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "me.alidonet.catimamodern"
+        applicationId = "me.alidonet.mocatima"
         minSdk = 23
         targetSdk = 37
-        versionCode = 1010
-        versionName = "2.46.1"
+        versionCode = 1012
+        versionName = "2.46.1.1"
 
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled = true
@@ -204,4 +204,11 @@ tasks.register("copyRawResFiles", Copy::class) {
             delete(layout.projectDirectory.file("src/main/res/raw/${fileName.lowercase()}.md"))
         }
     }
+}
+
+tasks.register<Copy>("exportMoCatimaApk") {
+    dependsOn("assembleFossDebug")
+    from(layout.buildDirectory.file("outputs/apk/foss/debug/app-foss-debug.apk"))
+    into(rootProject.layout.projectDirectory.dir("dist"))
+    rename { "MoCatima-" + android.defaultConfig.versionName + "-foss-debug.apk" }
 }

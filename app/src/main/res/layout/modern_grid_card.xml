@@ -28,6 +28,29 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent" />
 
+        <ImageView
+            android:id="@+id/modern_card_photo"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            app:layout_constraintStart_toStartOf="@id/modern_card_background"
+            app:layout_constraintEnd_toEndOf="@id/modern_card_background"
+            app:layout_constraintTop_toTopOf="@id/modern_card_background"
+            app:layout_constraintBottom_toBottomOf="@id/modern_card_background" />
+
+        <View
+            android:id="@+id/modern_photo_shade"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            app:layout_constraintStart_toStartOf="@id/modern_card_background"
+            app:layout_constraintEnd_toEndOf="@id/modern_card_background"
+            app:layout_constraintTop_toTopOf="@id/modern_card_background"
+            app:layout_constraintBottom_toBottomOf="@id/modern_card_background" />
+
         <TextView
             android:id="@+id/store"
             android:layout_width="0dp"

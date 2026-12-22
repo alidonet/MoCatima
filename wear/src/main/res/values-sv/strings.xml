@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Catima</string>
+    <string name="app_name">MoCatima</string>
     <string name="no_cards">Inga kort hittades.\nÖppna Catima på din telefon för att lägga till kort.</string>
     <string name="loading_cards">Läser in kort…</string>
     <string name="no_barcode">Ingen streckkod är tillgänglig för detta kort.</string>

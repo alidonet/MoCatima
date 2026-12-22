@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Catima</string>
+    <string name="app_name">MoCatima</string>
     <string name="no_cards">Ühtegi kaarti ei leidu.\nKaartide lisamiseks ava Catima oma telefonis.</string>
     <string name="phone_not_connected">Catima pole sinu telefonist leitav.\nPalun kontrolli, et ta oleks töös, sinu nutikell on ühendatud ja Wear OS-i tugi on Catima nutikellade seadistustes sisse lülitatud.</string>
     <string name="loading_cards">Laadin kaarte…</string>

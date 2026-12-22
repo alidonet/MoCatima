@@ -131,3 +131,11 @@ $init = Join-Path $env:LOCALAPPDATA 'CatimaBuild\repositories.init.gradle'
 Превью на шести фиктивных картах сохранено в `app/build/reports/modern/modern-grid-six-dark.png`. Все установки и взаимодействия выполнялись адресно через `adb -s emulator-5580`.
 
 Текущий FOSS Debug APK находится в `app/build/outputs/apk/foss/debug/app-foss-debug.apk`, SHA-256 — `0853b068aca9817abee90c63435df0bcf2e7eef9d3a23f4b31f726e3d00687f9`. Подпись проверена. Эмулятор остановлен после сохранения превью.
+
+## Исправление отображения фото в Modern Grid
+
+В Grid добавлен слой изображения из `LoyaltyCard.getImageThumbnail`, который использует выбранную миниатюру карты так же, как Classic и Modern List. Изображение масштабируется существующим `Utils.getRecommendedScaleTypeForThumbnailImage`. Затемнение поверх фото сохраняет читаемость названия и номера. При повторном использовании ячейки старый bitmap очищается, а карточка без миниатюры получает цветной градиент.
+
+Пройдены две целевые проверки `ModernGridCardTest`, включая фото и переход к карте без фото при повторной привязке. `lintFossDebug` завершился без ошибок. На эмуляторе API 35 проверено изображение из тестового ресурса `example-front.jpg` в миниатюре одной из шести фиктивных карт. Тёмное превью сохранено в `app/build/reports/modern/modern-grid-photo-dark.png`, протокол — в `grid-photo-check.txt`. Эмулятор остановлен после проверки.
+
+Текущий FOSS Debug APK находится в `app/build/outputs/apk/foss/debug/app-foss-debug.apk`, SHA-256 — `b494757dc1332621c0f1328c173e168f36b5f14ce21e3e68f22da854edd5a8cd`.

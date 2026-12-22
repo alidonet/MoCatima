@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Catima</string>
+    <string name="app_name">MoCatima</string>
     <string name="no_cards">Keine Karten gefunden\nÖffne Catima auf deinem Smartphone, um Karten hinzuzufügen.</string>
     <string name="phone_not_connected">Konnte Catima nicht auf deinem Smartphone erreichen.\nStelle sicher, dass Catima auf deinem Smartphone läuft, deine Smartwatch verbunden und die Wear OS Unterstützung in den Catima Smartwatch Einstellungen aktiviert ist.</string>
     <string name="loading_cards">Lade Karten…</string>
