@@ -18,13 +18,13 @@
         android:id="@+id/action_display_options"
         android:title="@string/action_display_options"
         android:icon="@drawable/baseline_visibility_24"
-        app:showAsAction="always"
+        app:showAsAction="never"
         android:visible="false"/>
     <item
         android:id="@+id/action_sort"
         android:title="@string/sort"
         android:icon="@drawable/ic_baseline_sort_24"
-        app:showAsAction="always"
+        app:showAsAction="never"
         android:visible="false"/>
     <item
         android:id="@+id/action_manage_groups"

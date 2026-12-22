@@ -40,11 +40,11 @@ public final class ModernGridCard {
         TextView number = root.findViewById(R.id.cardId);
         title.setText(card.store);
         title.setTextColor(foreground);
-        title.setVisibility(!showNameBelow && image == null ? View.VISIBLE : View.GONE);
+        title.setVisibility(image == null ? View.VISIBLE : View.GONE);
         TextView below = root.findViewById(R.id.modern_card_name_below);
         below.setText(card.store);
         below.setTextColor(ModernCardBackground.textColor(context));
-        below.setVisibility(showNameBelow ? View.VISIBLE : View.GONE);
+        below.setVisibility(showNameBelow && image != null ? View.VISIBLE : View.GONE);
         root.setContentDescription(!showNameBelow && image != null ? card.store : null);
         number.setText(card.cardId);
         number.setTextColor(image != null ? numberColor : ColorUtils.setAlphaComponent(numberColor, 210));

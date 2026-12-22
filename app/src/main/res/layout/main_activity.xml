@@ -27,16 +27,22 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             style="?attr/toolbarStyle"
-            app:logo="@drawable/modern_app_logo"
+            app:logo="@drawable/modern_toolbar_logo"
             app:logoDescription="@string/app_name"
-            app:titleMarginStart="8dp" />
+            app:titleMarginStart="4dp" />
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/groups"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="40dp"
             android:background="@android:color/transparent"
             app:tabMode="scrollable"
+            app:tabMinWidth="48dp"
+            app:tabPaddingStart="8dp"
+            app:tabPaddingEnd="8dp"
+            app:tabPaddingTop="0dp"
+            app:tabPaddingBottom="0dp"
+            app:tabIndicatorFullWidth="false"
             android:visibility="gone"/>
 
     </com.google.android.material.appbar.AppBarLayout>

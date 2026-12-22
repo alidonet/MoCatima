@@ -133,8 +133,8 @@ public class ModernGridCardTest {
         assertEquals(android.text.TextUtils.TruncateAt.END, below.getEllipsize());
         card.setImageThumbnail(null, null);
         ModernGridCard.bind(activity, card, root, true, true);
-        assertEquals(View.GONE, inside.getVisibility());
-        assertEquals(View.VISIBLE, below.getVisibility());
+        assertEquals(View.VISIBLE, inside.getVisibility());
+        assertEquals(View.GONE, below.getVisibility());
         ModernGridCard.bind(activity, card, root, true, false);
         assertEquals(View.VISIBLE, inside.getVisibility());
         assertEquals(View.GONE, below.getVisibility());
