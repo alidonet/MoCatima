@@ -399,8 +399,7 @@ class MainActivity : CatimaAppCompatActivity(), CardAdapterListener {
         // Apply column count setting to card list
         val layoutManager = contentMainBinding.list.layoutManager as GridLayoutManager?
         if (layoutManager != null) {
-            val settings = Settings(this)
-            layoutManager.setSpanCount(settings.getPreferredColumnCount())
+            layoutManager.setSpanCount(protect.card_locker.modern.ModernDisplaySettings.getColumnCount(this))
         }
 
         mWearSyncPermissionRequester.synchronize()

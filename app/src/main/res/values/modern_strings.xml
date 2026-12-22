@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="modern_app_name" translatable="false">Catima Modern</string>
+    <string name="modern_display_mode">Card layout</string>
+    <string name="modern_classic">Classic</string>
+    <string name="modern_list">Modern List</string>
+    <string name="modern_grid">Modern Grid</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="modern_display_mode">Вид карточек</string>
+    <string name="modern_classic">Классический</string>
+    <string name="modern_list">Современный список</string>
+    <string name="modern_grid">Современная сетка</string>
+</resources>

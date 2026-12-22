@@ -21,6 +21,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.BlendModeColorFilterCompat;
 import androidx.core.graphics.BlendModeCompat;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.color.MaterialColors;
@@ -31,6 +32,9 @@ import java.util.ArrayList;
 
 import protect.card_locker.databinding.LoyaltyCardLayoutBinding;
 import protect.card_locker.preferences.Settings;
+import protect.card_locker.modern.ModernDisplaySettings;
+import protect.card_locker.modern.ModernCardThumbnail;
+import protect.card_locker.modern.ModernGridCard;
 
 public class LoyaltyCardCursorAdapter extends BaseCursorAdapter<LoyaltyCardCursorAdapter.LoyaltyCardListItemViewHolder> {
     private int mCurrentSelectedIndex = -1;
@@ -48,7 +52,16 @@ public class LoyaltyCardCursorAdapter extends BaseCursorAdapter<LoyaltyCardCurso
         mContext = inputContext;
         mListener = inputListener;
 
-        Runnable refreshCardsCallback = () -> notifyDataSetChanged();
+        Runnable refreshCardsCallback = () -> {
+            if (mContext instanceof MainActivity) {
+                RecyclerView list = ((MainActivity) mContext).findViewById(R.id.list);
+                GridLayoutManager layout = (GridLayoutManager) list.getLayoutManager();
+                if (layout != null) {
+                    layout.setSpanCount(ModernDisplaySettings.getColumnCount(mContext));
+                }
+            }
+            notifyDataSetChanged();
+        };
 
         mLoyaltyCardListDisplayOptions = new LoyaltyCardListDisplayOptionsManager(mContext, refreshCardsCallback, inputSwapCursorCallback);
         mSelectedItems = new SparseBooleanArray();
@@ -67,9 +80,24 @@ public class LoyaltyCardCursorAdapter extends BaseCursorAdapter<LoyaltyCardCurso
         return mLoyaltyCardListDisplayOptions.showingArchivedCards();
     }
 
+    @Override
+    public int getItemViewType(int position) {
+        return ModernDisplaySettings.getMode(mContext);
+    }
+
     @NonNull
     @Override
     public LoyaltyCardListItemViewHolder onCreateViewHolder(@NonNull ViewGroup inputParent, int inputViewType) {
+        if (inputViewType == ModernDisplaySettings.GRID) {
+            View row = LayoutInflater.from(inputParent.getContext()).inflate(
+                    R.layout.modern_grid_card, inputParent, false);
+            return new LoyaltyCardListItemViewHolder(row, mListener);
+        }
+        if (inputViewType == ModernDisplaySettings.LIST) {
+            View row = LayoutInflater.from(inputParent.getContext()).inflate(
+                    R.layout.modern_loyalty_card_layout, inputParent, false);
+            return new LoyaltyCardListItemViewHolder(row, mListener);
+        }
         LoyaltyCardLayoutBinding loyaltyCardLayoutBinding = LoyaltyCardLayoutBinding.inflate(
                 LayoutInflater.from(inputParent.getContext()),
                 inputParent,
@@ -84,14 +112,29 @@ public class LoyaltyCardCursorAdapter extends BaseCursorAdapter<LoyaltyCardCurso
     }
 
     public void onBindViewHolder(LoyaltyCardListItemViewHolder inputHolder, Cursor inputCursor) {
+        LoyaltyCard loyaltyCard = LoyaltyCard.fromCursor(mContext, inputCursor);
+        if (inputHolder.getItemViewType() == ModernDisplaySettings.GRID) {
+            ModernGridCard.bind(mContext, loyaltyCard, inputHolder.itemView,
+                    mLoyaltyCardListDisplayOptions.showingCardId());
+        } else {
+            bindCardDetails(inputHolder, loyaltyCard);
+        }
+
+        inputHolder.toggleCardStateIcon(loyaltyCard.starStatus != 0, loyaltyCard.archiveStatus != 0);
+        inputHolder.itemView.setActivated(mSelectedItems.get(inputCursor.getPosition(), false));
+        applyIconAnimation(inputHolder, inputCursor.getPosition());
+        applyClickEvents(inputHolder, inputCursor.getPosition());
+        inputHolder.mRow.requestLayout();
+    }
+
+    private void bindCardDetails(LoyaltyCardListItemViewHolder inputHolder, LoyaltyCard loyaltyCard) {
         // Invisible until we want to show something more
         boolean showDivider = false;
         inputHolder.mDivider.setVisibility(View.GONE);
 
-        LoyaltyCard loyaltyCard = LoyaltyCard.fromCursor(mContext, inputCursor);
         Bitmap icon = loyaltyCard.getImageThumbnail(mContext);
 
-        if (mLoyaltyCardListDisplayOptions.showingNameBelowThumbnail() && icon != null) {
+        if (inputHolder.getItemViewType() != ModernDisplaySettings.CLASSIC || (mLoyaltyCardListDisplayOptions.showingNameBelowThumbnail() && icon != null)) {
             showDivider = true;
             inputHolder.setStoreField(loyaltyCard.store);
         } else {
@@ -130,16 +173,12 @@ public class LoyaltyCardCursorAdapter extends BaseCursorAdapter<LoyaltyCardCurso
         }
 
         inputHolder.mCardIcon.setContentDescription(loyaltyCard.store);
-        Utils.setIconOrTextWithBackground(mContext, loyaltyCard, icon, inputHolder.mCardIcon, inputHolder.mCardText, new Settings(mContext).getPreferredColumnCount());
+        if (inputHolder.getItemViewType() == ModernDisplaySettings.LIST) {
+            ModernCardThumbnail.bind(mContext, loyaltyCard, icon, inputHolder.mCardIcon, inputHolder.mCardText);
+        } else {
+            Utils.setIconOrTextWithBackground(mContext, loyaltyCard, icon, inputHolder.mCardIcon, inputHolder.mCardText, new Settings(mContext).getPreferredColumnCount());
+        }
 
-        inputHolder.toggleCardStateIcon(loyaltyCard.starStatus != 0, loyaltyCard.archiveStatus != 0);
-
-        inputHolder.itemView.setActivated(mSelectedItems.get(inputCursor.getPosition(), false));
-        applyIconAnimation(inputHolder, inputCursor.getPosition());
-        applyClickEvents(inputHolder, inputCursor.getPosition());
-
-        // Force redraw to fix size not shrinking after data change
-        inputHolder.mRow.requestLayout();
     }
 
     private void applyClickEvents(LoyaltyCardListItemViewHolder inputHolder, final int inputPosition) {
@@ -224,21 +263,24 @@ public class LoyaltyCardCursorAdapter extends BaseCursorAdapter<LoyaltyCardCurso
         public View mDivider;
 
         protected LoyaltyCardListItemViewHolder(LoyaltyCardLayoutBinding loyaltyCardLayoutBinding, CardAdapterListener inputListener) {
-            super(loyaltyCardLayoutBinding.getRoot());
-            View inputView = loyaltyCardLayoutBinding.getRoot();
-            mRow = loyaltyCardLayoutBinding.row;
-            mDivider = loyaltyCardLayoutBinding.infoDivider;
-            mStoreField = loyaltyCardLayoutBinding.store;
-            mNoteField = loyaltyCardLayoutBinding.note;
-            mCardIdField = loyaltyCardLayoutBinding.cardId;
-            mBalanceField = loyaltyCardLayoutBinding.balance;
-            mValidFromField = loyaltyCardLayoutBinding.validFrom;
-            mExpiryField = loyaltyCardLayoutBinding.expiry;
-            mCardIcon = loyaltyCardLayoutBinding.thumbnail;
-            mCardText = loyaltyCardLayoutBinding.thumbnailText;
-            mStar = loyaltyCardLayoutBinding.star;
-            mArchived = loyaltyCardLayoutBinding.archivedIcon;
-            mTickIcon = loyaltyCardLayoutBinding.selectedThumbnail;
+            this(loyaltyCardLayoutBinding.getRoot(), inputListener);
+        }
+
+        protected LoyaltyCardListItemViewHolder(View inputView, CardAdapterListener inputListener) {
+            super(inputView);
+            mRow = inputView.findViewById(R.id.row);
+            mDivider = inputView.findViewById(R.id.info_divider);
+            mStoreField = inputView.findViewById(R.id.store);
+            mNoteField = inputView.findViewById(R.id.note);
+            mCardIdField = inputView.findViewById(R.id.cardId);
+            mBalanceField = inputView.findViewById(R.id.balance);
+            mValidFromField = inputView.findViewById(R.id.validFrom);
+            mExpiryField = inputView.findViewById(R.id.expiry);
+            mCardIcon = inputView.findViewById(R.id.thumbnail);
+            mCardText = inputView.findViewById(R.id.thumbnail_text);
+            mStar = inputView.findViewById(R.id.star);
+            mArchived = inputView.findViewById(R.id.archivedIcon);
+            mTickIcon = inputView.findViewById(R.id.selected_thumbnail);
             inputView.setOnLongClickListener(view -> {
                 inputListener.onRowClicked(getAdapterPosition());
                 inputView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);

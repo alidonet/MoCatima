@@ -8,6 +8,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import protect.card_locker.modern.ModernDisplaySettings;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -187,6 +188,22 @@ public class LoyaltyCardListDisplayOptionsManager {
                 (dialogInterface, i, b) -> displayOptions.get(i).callback.accept(b)
         );
         builder.setPositiveButton(R.string.ok, (dialog, i) -> dialog.dismiss());
+        if (mSwapCursorCallback != null) {
+            builder.setNeutralButton(R.string.modern_display_mode, (dialog, which) ->
+                    new MaterialAlertDialogBuilder(mContext)
+                            .setTitle(R.string.modern_display_mode)
+                            .setSingleChoiceItems(new String[]{mContext.getString(R.string.modern_classic),
+                                            mContext.getString(R.string.modern_list),
+                                            mContext.getString(R.string.modern_grid)},
+                                    ModernDisplaySettings.getMode(mContext),
+                                    (modeDialog, mode) -> {
+                                        ModernDisplaySettings.setMode(mContext, mode);
+                                        mRefreshCardsCallback.run();
+                                        modeDialog.dismiss();
+                                    })
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show());
+        }
 
         AlertDialog dialog = builder.create();
         dialog.show();
