@@ -4,8 +4,6 @@
 
 MoCatima is simply a fork of [Catima](https://github.com/CatimaLoyalty/Android) for some UI improvements. It retains the GPLv3+ license.
 
-Versions use the upstream version plus a fork revision: **2.46.1.2**. Increment the fourth number for each fork release; reset it to 1 after updating upstream. Android versionCode increases independently by two.
-
 Package: me.alidonet.mocatima (debug: me.alidonet.mocatima.debug). This installs separately from Catima Modern; export and import cards to migrate.
 
 Build and export: gradlew.bat :app:exportMoCatimaApk. This produces a development-signed APK in dist.

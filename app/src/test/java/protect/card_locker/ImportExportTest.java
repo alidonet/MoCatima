@@ -516,7 +516,7 @@ public class ImportExportTest {
     }
 
     @Test
-    public void importExistingCardsAfterModification() throws IOException {
+    public void importExistingCardsAfterModificationUpdatesInPlace() throws IOException {
         final int NUM_CARDS = 10;
 
         TestHelpers.addLoyaltyCards(activity, mDatabase, NUM_CARDS);
@@ -541,9 +541,9 @@ public class ImportExportTest {
         result = MultiFormatImporter.importData(activity.getApplicationContext(), mDatabase, inData, DataFormat.Catima, null);
         assertEquals(ImportExportResultType.Success, result.resultType());
 
-        assertEquals(NUM_CARDS * 2, DBHelper.getLoyaltyCardCount(mDatabase));
+        assertEquals(NUM_CARDS, DBHelper.getLoyaltyCardCount(mDatabase));
 
-        checkLoyaltyCardsAndDuplicates(NUM_CARDS);
+        checkLoyaltyCards();
 
         // Clear the database for the next format under test
         TestHelpers.getEmptyDb(activity);

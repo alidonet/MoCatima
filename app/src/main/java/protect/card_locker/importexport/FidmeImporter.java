@@ -177,9 +177,12 @@ public class FidmeImporter implements Importer {
     }
 
     public void saveAndDeduplicate(final Context context, final SQLiteDatabase database, final ImportedData data) {
-        // This format does not have IDs that can cause conflicts
-        // Proper deduplication for all formats will be implemented later
         for (LoyaltyCard card : data.cards) {
+            LoyaltyCard matching = ImportedCardMatcher.find(context, database, card);
+            if (matching != null) {
+                ImportedCardMatcher.update(context, database, matching.id, card);
+                continue;
+            }
             // Do not use card.id which is set to -1
             DBHelper.insertLoyaltyCard(database, context, card.store, card.note, card.validFrom, card.expiry, card.balance, card.balanceType,
                     card.cardId, card.barcodeId, card.barcodeType, card.barcodeEncoding, card.headerColor, card.starStatus, card.lastUsed, card.archiveStatus);

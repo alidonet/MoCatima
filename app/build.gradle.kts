@@ -19,8 +19,8 @@ android {
         applicationId = "me.alidonet.mocatima"
         minSdk = 23
         targetSdk = 37
-        versionCode = 1016
-        versionName = "2.46.1.3"
+        versionCode = 1018
+        versionName = "2.46.1.4"
 
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled = true

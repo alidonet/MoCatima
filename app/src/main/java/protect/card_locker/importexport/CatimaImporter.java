@@ -125,8 +125,12 @@ public class CatimaImporter implements Importer {
         Set<String> existingImages = DBHelper.imageFiles(context, database);
 
         for (LoyaltyCard card : data.cards) {
+            LoyaltyCard matching = ImportedCardMatcher.find(context, database, card);
             LoyaltyCard existing = DBHelper.getLoyaltyCard(context, database, card.id);
-            if (existing == null) {
+            if (matching != null) {
+                ImportedCardMatcher.update(context, database, matching.id, card);
+                idMap.put(card.id, matching.id);
+            } else if (existing == null) {
                 DBHelper.insertLoyaltyCard(database, context, card.id, card.store, card.note, card.validFrom, card.expiry, card.balance, card.balanceType,
                         card.cardId, card.barcodeId, card.barcodeType, card.barcodeEncoding, card.headerColor, card.starStatus, card.lastUsed, card.archiveStatus);
             } else if (!isDuplicate(context, existing, card, existingImages, imageChecksums)) {
