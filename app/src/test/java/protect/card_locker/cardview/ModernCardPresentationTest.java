@@ -74,6 +74,8 @@ public class ModernCardPresentationTest {
         assertFalse(activity.findViewById(R.id.toolbar).isShown());
         assertFalse(activity.findViewById(R.id.bottom_app_bar).isShown());
         assertEquals("Modern card", ((TextView) activity.findViewById(R.id.modern_card_title)).getText().toString());
+        assertEquals(View.GONE, activity.findViewById(R.id.modern_logo_container).getVisibility());
+        assertEquals(View.GONE, activity.findViewById(R.id.modern_card_subtitle).getVisibility());
         activity.onMainImageTap();
         assertFalse(activity.isFullscreen);
         activity.findViewById(R.id.modern_edit).performClick();
@@ -155,6 +157,53 @@ public class ModernCardPresentationTest {
         assertTrue(activity.isFinishing());
     }
 
+    @Test
+    public void headerShowsLogoBrandGroupsAndNote() throws Exception {
+        saveImage(ImageLocationType.icon);
+        DBHelper.insertGroup(database, context, "Groceries");
+        DBHelper.setLoyaltyCardGroups(database, context, cardId,
+                Arrays.asList(DBHelper.getGroup(database, "Groceries")));
+        LoyaltyCard c = DBHelper.getLoyaltyCard(context, database, cardId);
+        DBHelper.updateLoyaltyCard(database, context, c.id, c.store, "Member benefits", c.validFrom,
+                c.expiry, c.balance, c.balanceType, c.cardId, c.barcodeId, c.barcodeType,
+                c.barcodeEncoding, Color.BLUE, c.starStatus, c.lastUsed, c.archiveStatus);
+        LoyaltyCardViewActivity activity = launch();
+        View header = activity.findViewById(R.id.modern_header);
+        assertTrue(activity.findViewById(R.id.modern_logo_container).isShown());
+        assertNotNull(((ImageView) activity.findViewById(R.id.modern_card_logo)).getDrawable());
+        assertEquals("Groceries · Member benefits",
+                ((TextView) activity.findViewById(R.id.modern_card_subtitle)).getText().toString());
+        int[] colors = ((android.graphics.drawable.GradientDrawable) header.getBackground()).getColors();
+        assertEquals(Color.BLUE, colors[1]);
+        assertEquals(Color.WHITE, ((TextView) activity.findViewById(R.id.modern_card_title)).getCurrentTextColor());
+        assertSame(header, activity.findViewById(R.id.modern_edit).getParent());
+        assertTrue(activity.findViewById(R.id.modern_edit).getLeft()
+                > activity.findViewById(R.id.modern_card_title).getLeft());
+    }
+    @Test
+    public void overflowIsAvailableInBothModernModesAndUsesOriginalActions() {
+        for (int mode : new int[]{ModernDisplaySettings.LIST, ModernDisplaySettings.GRID}) {
+            ModernDisplaySettings.setMode(context, mode);
+            LoyaltyCardViewActivity activity = launch();
+            View overflow = activity.findViewById(R.id.modern_overflow);
+            assertTrue(overflow.isShown());
+            ModernCardPresentation presentation = org.robolectric.util.ReflectionHelpers.getField(activity, "modernPresentation");
+            androidx.appcompat.widget.PopupMenu popup = presentation.showActions();
+            assertNotNull(popup);
+            android.view.Menu menu = popup.getMenu();
+            assertNotNull(menu.findItem(R.id.action_share));
+            assertNotNull(menu.findItem(R.id.action_delete));
+            assertTrue(menu.findItem(R.id.action_archive).isVisible());
+            assertFalse(menu.findItem(R.id.action_unarchive).isVisible());
+            assertNull(menu.findItem(R.id.action_overflow));
+            assertTrue(menu.performIdentifierAction(R.id.action_star_unstar, 0));
+            assertEquals(1, DBHelper.getLoyaltyCard(context, database, cardId).starStatus);
+            popup.dismiss();
+            controller.pause().stop().destroy();
+            controller = null;
+            DBHelper.updateLoyaltyCardStarStatus(database, context, cardId, 0);
+        }
+    }
     private int insert(String name, CatimaBarcode barcode) {
         return (int) DBHelper.insertLoyaltyCard(database, context, name, "", null, null,
                 BigDecimal.ZERO, null, "123456789012", null, barcode, StandardCharsets.UTF_8,

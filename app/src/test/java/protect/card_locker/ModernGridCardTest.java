@@ -54,7 +54,7 @@ public class ModernGridCardTest {
         card.cardId = "123456";
         card.headerColor = Color.WHITE;
         Bitmap bitmap = Bitmap.createBitmap(80, 50, Bitmap.Config.ARGB_8888);
-        bitmap.eraseColor(Color.RED);
+        bitmap.eraseColor(Color.BLUE);
         card.setImageThumbnail(bitmap, null);
 
         ModernGridCard.bind(activity, card, root, true);
@@ -71,6 +71,38 @@ public class ModernGridCardTest {
                 || ((BitmapDrawable) photo.getDrawable()).getBitmap() == null);
         assertEquals(View.GONE, root.findViewById(R.id.modern_photo_shade).getVisibility());
         assertEquals(protect.card_locker.modern.ModernCardBackground.TEXT_COLOR, ((TextView) root.findViewById(R.id.store)).getCurrentTextColor());
+    }
+    @Test
+    public void numberContrastFollowsPhotoAndLetterboxedBackgroundWhenRebinding() {
+        Activity activity = Robolectric.setupActivity(MainActivity.class);
+        View root = LayoutInflater.from(activity).inflate(R.layout.modern_grid_card, null, false);
+        LoyaltyCard card = new LoyaltyCard();
+        card.cardId = "00123";
+        Bitmap bitmap = Bitmap.createBitmap(160, 101, Bitmap.Config.ARGB_8888);
+        bitmap.eraseColor(Color.WHITE);
+        card.setImageThumbnail(bitmap, null);
+        ModernGridCard.bind(activity, card, root, true);
+        TextView number = root.findViewById(R.id.cardId);
+        assertEquals(Color.BLACK, number.getCurrentTextColor());
+        assertEquals(View.GONE, root.findViewById(R.id.modern_photo_shade).getVisibility());
+        bitmap.eraseColor(Color.BLACK);
+        card.setImageThumbnail(bitmap, null);
+        ModernGridCard.bind(activity, card, root, true);
+        assertEquals(Color.WHITE, number.getCurrentTextColor());
+        assertEquals(View.VISIBLE, root.findViewById(R.id.modern_photo_shade).getVisibility());
+        ModernGridCard.bind(activity, card, root, false);
+        assertEquals(View.GONE, root.findViewById(R.id.modern_photo_shade).getVisibility());
+        // A wide, short logo leaves the number over the pastel background, not the logo.
+        bitmap = Bitmap.createBitmap(200, 20, Bitmap.Config.ARGB_8888);
+        bitmap.eraseColor(Color.BLACK);
+        card.setImageThumbnail(bitmap, null);
+        ModernGridCard.bind(activity, card, root, true);
+        assertEquals(Color.BLACK, number.getCurrentTextColor());
+        // Transparent image pixels also expose the underlying background.
+        bitmap = Bitmap.createBitmap(160, 101, Bitmap.Config.ARGB_8888);
+        card.setImageThumbnail(bitmap, null);
+        ModernGridCard.bind(activity, card, root, true);
+        assertEquals(Color.BLACK, number.getCurrentTextColor());
     }
     @Test
     public void titlePlacementFollowsPhotoAndNameBelowOptionWhenRebinding() {

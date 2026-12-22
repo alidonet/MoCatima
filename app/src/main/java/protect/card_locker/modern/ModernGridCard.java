@@ -29,9 +29,12 @@ public final class ModernGridCard {
         photo.setImageBitmap(image);
         photo.setScaleType(Utils.getRecommendedScaleTypeForThumbnailImage(image));
         photo.setVisibility(image != null ? View.VISIBLE : View.GONE);
-        shade.setVisibility(image != null ? View.VISIBLE : View.GONE);
+        int numberColor = image == null ? ModernCardBackground.textColor(context)
+                : ModernPhotoContrast.numberColor(image, ModernCardBackground.colors(card, Utils.isDarkModeEnabled(context)));
+        shade.setVisibility(image != null && numberColor == Color.WHITE && showNumber
+                && !card.cardId.isEmpty() ? View.VISIBLE : View.GONE);
         shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xAA000000, 0x22000000, 0xBB000000}));
+                new int[]{Color.TRANSPARENT, Color.TRANSPARENT, 0x48000000}));
         int foreground = image != null ? Color.WHITE : ModernCardBackground.textColor(context);
         TextView title = root.findViewById(R.id.store);
         TextView number = root.findViewById(R.id.cardId);
@@ -44,7 +47,7 @@ public final class ModernGridCard {
         below.setVisibility(showNameBelow ? View.VISIBLE : View.GONE);
         root.setContentDescription(!showNameBelow && image != null ? card.store : null);
         number.setText(card.cardId);
-        number.setTextColor(ColorUtils.setAlphaComponent(foreground, 210));
+        number.setTextColor(image != null ? numberColor : ColorUtils.setAlphaComponent(numberColor, 210));
         number.setVisibility(showNumber && !card.cardId.isEmpty() ? View.VISIBLE : View.GONE);
     }
 }

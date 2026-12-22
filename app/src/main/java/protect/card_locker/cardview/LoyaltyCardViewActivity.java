@@ -465,7 +465,7 @@ public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements 
         showHideElementsForScreenSize();
         bindCardIdDescriptionInteractions();
         if (modernPresentation != null) {
-            modernPresentation.bind(loyaltyCard);
+            modernPresentation.bind(loyaltyCard, loyaltyCardGroups);
         } else {
             applyCardStyling(window);
         }
@@ -553,7 +553,7 @@ public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements 
             try {
                 nfcAdapter.enableReaderMode(this, tag -> {
                     Snackbar snackbar = Snackbar.make(modernPresentation != null ? modernPresentation.getRoot() : binding.container, R.string.nfc_blocked_while_viewing_card, Snackbar.LENGTH_LONG)
-                            .setAnchorView(modernPresentation != null ? modernPresentation.getEditButton() : binding.fabEdit)
+                            .setAnchorView(modernPresentation != null ? null : binding.fabEdit)
                             .setAction(R.string.change_settings, view -> {
                                 // Open settings activity
                                 Intent intent = new Intent(getApplicationContext(), SettingsActivity.class);
@@ -783,7 +783,7 @@ public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements 
 
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
-        if (modernPresentation != null) {
+        if (menu.findItem(R.id.action_star_unstar) == null) {
             return false;
         }
         super.onPrepareOptionsMenu(menu);

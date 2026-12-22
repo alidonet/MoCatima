@@ -6,39 +6,92 @@
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">
 
-    <FrameLayout
+    <LinearLayout
         android:id="@+id/modern_header"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:minHeight="96dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="16dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent">
-        <TextView
-            android:id="@+id/modern_card_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="96dp"
-            android:paddingTop="20dp"
-            android:paddingBottom="20dp"
-            android:paddingStart="64dp"
-            android:paddingEnd="24dp"
-            android:gravity="center_vertical"
-            android:maxLines="2"
-            android:ellipsize="end"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+
         <androidx.appcompat.widget.AppCompatImageButton
             android:id="@+id/modern_back"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:layout_gravity="start|center_vertical"
-            android:layout_marginStart="8dp"
             android:padding="12dp"
             android:contentDescription="@string/modern_back"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:srcCompat="@drawable/ic_baseline_chevron_left_24" />
-    </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/modern_logo_container"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="12dp"
+            android:visibility="gone"
+            android:importantForAccessibility="noHideDescendants">
+            <ImageView
+                android:id="@+id/modern_card_logo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:adjustViewBounds="true"
+                android:maxWidth="40dp"
+                android:maxHeight="40dp"
+                android:foreground="@drawable/modern_logo_outline"
+                android:scaleType="fitCenter"
+                android:contentDescription="@null" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/modern_card_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/modern_card_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/modern_edit"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:contentDescription="@string/edit"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:srcCompat="@drawable/ic_mode_edit_white_24dp" />
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/modern_overflow"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:contentDescription="@string/action_more_options"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:srcCompat="@drawable/ic_overflow_menu" />
+    </LinearLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/modern_media"
@@ -51,19 +104,5 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/modern_header"
-        app:layout_constraintBottom_toTopOf="@id/modern_edit" />
-
-    <androidx.appcompat.widget.AppCompatImageButton
-        android:id="@+id/modern_edit"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_marginBottom="16dp"
-        android:padding="12dp"
-        android:contentDescription="@string/edit"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        app:srcCompat="@drawable/ic_mode_edit_white_24dp"
-        app:tint="?attr/colorOnSurfaceVariant"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

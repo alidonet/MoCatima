@@ -6,7 +6,17 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.text.TextUtils;
+import androidx.core.graphics.ColorUtils;
+import java.util.ArrayList;
+import java.util.List;
+import protect.card_locker.Group;
 import android.view.MotionEvent;
+import android.view.Gravity;
+import android.view.Menu;
+import android.view.MenuItem;
+import androidx.appcompat.widget.PopupMenu;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewConfiguration;
@@ -80,6 +90,7 @@ final class ModernCardPresentation {
         binding.modernBack.setImageDrawable(back);
         binding.modernBack.setOnClickListener(view -> activity.getOnBackPressedDispatcher().onBackPressed());
         binding.modernEdit.setOnClickListener(view -> legacy.fabEdit.performClick());
+        binding.modernOverflow.setOnClickListener(view -> showActions());
         binding.modernMedia.setOnTouchListener(this::onTouch);
         card.setOnTouchListener(this::onTouch);
         image.setOnTouchListener(this::onTouch);
@@ -90,19 +101,66 @@ final class ModernCardPresentation {
         return binding.getRoot();
     }
 
-    View getEditButton() {
-        return binding.modernEdit;
-    }
-
-    void bind(LoyaltyCard loyaltyCard) {
-        binding.modernHeader.setBackground(ModernCardBackground.create(activity, loyaltyCard));
+    void bind(LoyaltyCard loyaltyCard, List<Group> groups) {
+        int foreground;
+        if (loyaltyCard.headerColor != null) {
+            int brand = ColorUtils.setAlphaComponent(loyaltyCard.headerColor, 255);
+            int[] colors = {ColorUtils.blendARGB(brand, Color.WHITE, 0.08f), brand,
+                    ColorUtils.blendARGB(brand, Color.BLACK, 0.08f)};
+            binding.modernHeader.setBackground(new GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR, colors));
+            double whiteContrast = Double.MAX_VALUE;
+            double blackContrast = Double.MAX_VALUE;
+            for (int color : colors) {
+                whiteContrast = Math.min(whiteContrast, ColorUtils.calculateContrast(Color.WHITE, color));
+                blackContrast = Math.min(blackContrast, ColorUtils.calculateContrast(Color.BLACK, color));
+            }
+            foreground = whiteContrast >= blackContrast ? Color.WHITE : Color.BLACK;
+        } else {
+            binding.modernHeader.setBackground(ModernCardBackground.create(activity, loyaltyCard));
+            foreground = ModernCardBackground.textColor(activity);
+        }
         binding.modernCardTitle.setText(loyaltyCard.store);
-        binding.modernCardTitle.setTextColor(ModernCardBackground.textColor(activity));
-        binding.modernBack.setImageTintList(ColorStateList.valueOf(ModernCardBackground.textColor(activity)));
+        binding.modernCardTitle.setTextColor(foreground);
+        binding.modernCardSubtitle.setTextColor(foreground);
+        binding.modernBack.setImageTintList(ColorStateList.valueOf(foreground));
+        binding.modernEdit.setImageTintList(ColorStateList.valueOf(foreground));
+        binding.modernOverflow.setImageTintList(ColorStateList.valueOf(foreground));
+
+        Bitmap logo = loyaltyCard.getImageThumbnail(activity);
+        binding.modernCardLogo.setImageBitmap(logo);
+        binding.modernLogoContainer.setVisibility(logo == null ? View.GONE : View.VISIBLE);
+
+        List<String> details = new ArrayList<>();
+        for (Group group : groups) {
+            if (!TextUtils.isEmpty(group._id)) details.add(group._id);
+        }
+        if (loyaltyCard.note != null && !loyaltyCard.note.trim().isEmpty()) {
+            details.add(loyaltyCard.note.trim());
+        }
+        binding.modernCardSubtitle.setText(TextUtils.join(" · ", details));
+        binding.modernCardSubtitle.setVisibility(details.isEmpty() ? View.GONE : View.VISIBLE);
         Utils.setNavigationBarColor(activity, null, Utils.resolveBackgroundColor(activity),
                 !Utils.isDarkModeEnabled(activity));
     }
 
+    PopupMenu showActions() {
+        PopupMenu popup = new PopupMenu(activity, binding.modernOverflow, Gravity.END);
+        popup.inflate(R.menu.card_view_menu);
+        Menu menu = popup.getMenu();
+        activity.onPrepareOptionsMenu(menu);
+        // Flatten the original toolbar's overflow submenu into this popup.
+        Menu overflow = menu.findItem(R.id.action_overflow).getSubMenu();
+        for (int i = 0; i < overflow.size(); i++) {
+            MenuItem item = overflow.getItem(i);
+            menu.add(item.getGroupId(), item.getItemId(), item.getOrder(), item.getTitle())
+                    .setVisible(item.isVisible()).setEnabled(item.isEnabled());
+        }
+        menu.removeItem(R.id.action_overflow);
+        popup.setOnMenuItemClickListener(activity::onOptionsItemSelected);
+        popup.show();
+        return popup;
+    }
     void showThumbnail(Bitmap thumbnail) {
         image.setImageBitmap(thumbnail);
         image.setBackgroundColor(Color.TRANSPARENT);

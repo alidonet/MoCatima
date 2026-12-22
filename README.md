@@ -13,14 +13,12 @@ For a signed FOSS release, run `./build-release.ps1` in PowerShell. It builds, s
 ## Differences from upstream Catima
 
 - Classic, Modern List and a two-column Modern Grid, with a toolbar layout switch.
-- Pastel card backgrounds, photos, favorite indicators and a Favorites tab.
+- Pastel card backgrounds, photos, favorite indicators and a Favorites tab. Photo numbers automatically use dark or light text based on the background beneath them; only white numbers receive a light bottom shade.
 - Grid names appear inside cards without photos, or below every card in one ellipsized line when enabled.
-- Portrait presentation screen with a back button, large barcode, edit button and swipes between the current card’s barcode and photos; existing brightness settings apply.
+- Portrait presentation screen with a branded gradient header, an uncropped logo without an added background, groups and note, back, edit and action-menu buttons at the top, and a large barcode. Swipe between the barcode and photos of the current card; existing brightness settings apply.
 - Import updates cards matching both a nonempty number and name. Cards with the same number and different names stay separate. Imported fields and supplied photos replace existing values; groups are added.
 - Separate applicationId and branding; Catima database and backup formats remain compatible.
 
 ## Artwork credits
 
-The MoCatima logo is based on the Catima logo contributed by [il-Luca](https://github.com/il-Luca) and [Aeven-Dev](https://github.com/aeven-dev), based on the original logo by [Rose (TangentFoxy)](https://github.com/TangentFoxy). Original feature graphic: [Ziad OUALHADJ](https://github.com/ziadOUA). New graphics use the supplied logo and cream background. Screenshots remain unchanged.
-
-[Full documentation](docs/README.md).
+The MoCatima logo is based on the Catima logo contributed by [il-Luca](https://github.com/il-Luca) and [Aeven-Dev](https://github.com/aeven-dev), based on the original logo by [Rose (TangentFoxy)](https://github.com/TangentFoxy). Original feature graphic: [Ziad OUALHADJ](https://github.com/ziadOUA). New graphics use the supplied logo and cream background.
