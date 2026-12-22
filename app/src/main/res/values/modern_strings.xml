@@ -5,4 +5,9 @@
     <string name="modern_classic">Classic</string>
     <string name="modern_list">Modern List</string>
     <string name="modern_grid">Modern Grid</string>
+    <string name="modern_favorites">Favorites</string>
+    <string name="modern_cycle_layout">Card layout: %1$s. Tap to switch</string>
+    <string name="modern_next_media">Next image</string>
+    <string name="modern_previous_media">Previous image</string>
+    <string name="modern_back">Back</string>
 </resources>

@@ -3,7 +3,7 @@ package protect.card_locker.modern;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
+
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -26,11 +26,8 @@ public final class ModernCardThumbnail {
             image.setScaleType(Utils.getRecommendedScaleTypeForThumbnailImage(icon));
             return;
         }
-        GradientDrawable background = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{androidx.core.graphics.ColorUtils.blendARGB(color, Color.WHITE, 0.12f), color});
-        image.setBackground(background);
+        image.setBackground(ModernCardBackground.create(context, card));
         text.setText(card.store);
-        text.setTextColor(ForegroundColorHelper.Companion.needsDarkForeground(color)
-                ? Color.BLACK : Color.WHITE);
+        text.setTextColor(ModernCardBackground.textColor(context));
     }
 }

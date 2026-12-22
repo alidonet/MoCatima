@@ -8,6 +8,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import protect.card_locker.modern.ModernDisplaySettings
 import android.util.DisplayMetrics
 import android.util.Log
 import android.util.TypedValue
@@ -281,7 +282,7 @@ class MainActivity : CatimaAppCompatActivity(), CardAdapterListener {
                     MODE_PRIVATE
                 ).edit {
                     putInt(
-                        getString(R.string.sharedpreference_active_tab),
+                        ACTIVE_TAB_WITH_FAVORITES,
                         tab.position
                     )
                 }
@@ -355,7 +356,12 @@ class MainActivity : CatimaAppCompatActivity(), CardAdapterListener {
         selectedTab = applicationContext.getSharedPreferences(
             getString(R.string.sharedpreference_active_tab),
             MODE_PRIVATE
-        ).getInt(getString(R.string.sharedpreference_active_tab), 0)
+        ).let { prefs ->
+            prefs.getInt(
+                ACTIVE_TAB_WITH_FAVORITES,
+                prefs.getInt(getString(R.string.sharedpreference_active_tab), 0) + 1
+            )
+        }
 
         // Restore sort preferences from Shared Preferences
         mOrder = Utils.getLoyaltyCardOrder(this)
@@ -366,7 +372,7 @@ class MainActivity : CatimaAppCompatActivity(), CardAdapterListener {
         if (groupsTabLayout.tabCount != 0) {
             var tab = groupsTabLayout.getTabAt(selectedTab)
             if (tab == null) {
-                tab = groupsTabLayout.getTabAt(0)
+                tab = groupsTabLayout.getTabAt(1)
             }
 
             groupsTabLayout.selectTab(tab)
@@ -384,7 +390,7 @@ class MainActivity : CatimaAppCompatActivity(), CardAdapterListener {
             mBarcodeScannerLauncher.launch(
                 Intent(applicationContext, ScanActivity::class.java).apply {
                     putExtras(Bundle().apply {
-                        if (selectedTab != 0) {
+                        if (groupsTabLayout.getTabAt(selectedTab)?.tag is Group) {
                             putString(
                                 LoyaltyCardEditActivity.BUNDLE_ADDGROUP,
                                 groupsTabLayout.getTabAt(selectedTab)!!.text.toString()
@@ -416,10 +422,7 @@ class MainActivity : CatimaAppCompatActivity(), CardAdapterListener {
     }
 
     private fun updateLoyaltyCardList(updateCount: Boolean) {
-        var group: Group? = null
-        if (mGroup != null) {
-            group = mGroup as Group
-        }
+        val group = mGroup as? Group
 
         mAdapter.swapCursor(
             DBHelper.getLoyaltyCardCursor(
@@ -428,7 +431,8 @@ class MainActivity : CatimaAppCompatActivity(), CardAdapterListener {
                 group,
                 mOrder,
                 mOrderDirection,
-                if (mAdapter.showingArchivedCards()) DBHelper.LoyaltyCardArchiveFilter.All else DBHelper.LoyaltyCardArchiveFilter.Unarchived
+                if (mAdapter.showingArchivedCards()) DBHelper.LoyaltyCardArchiveFilter.All else DBHelper.LoyaltyCardArchiveFilter.Unarchived,
+                mGroup === FavoritesTab
             )
         )
 
@@ -582,13 +586,14 @@ class MainActivity : CatimaAppCompatActivity(), CardAdapterListener {
     fun updateTabGroups(groupsTabLayout: TabLayout) {
         val newGroups = DBHelper.getGroups(mDatabase)
 
-        if (newGroups.isEmpty()) {
-            groupsTabLayout.removeAllTabs()
-            groupsTabLayout.visibility = View.GONE
-            return
-        }
-
         groupsTabLayout.removeAllTabs()
+        groupsTabLayout.addTab(
+            groupsTabLayout.newTab().apply {
+                setText(R.string.modern_favorites)
+                tag = FavoritesTab
+            },
+            false
+        )
         groupsTabLayout.addTab(
             groupsTabLayout.newTab().apply {
                 setText(R.string.all)
@@ -630,6 +635,13 @@ class MainActivity : CatimaAppCompatActivity(), CardAdapterListener {
         menuInflater.inflate(R.menu.main_menu, inputMenu)
 
         displayCardSetupOptions(inputMenu, mLoyaltyCardCount > 0)
+        val layoutLabel = when (ModernDisplaySettings.getMode(this)) {
+            ModernDisplaySettings.LIST -> R.string.modern_list
+            ModernDisplaySettings.GRID -> R.string.modern_grid
+            else -> R.string.modern_classic
+        }
+        inputMenu.findItem(R.id.action_cycle_layout).title =
+            getString(R.string.modern_cycle_layout, getString(layoutLabel))
 
         val searchManager = getSystemService(SEARCH_SERVICE) as SearchManager?
         if (searchManager != null) {
@@ -714,6 +726,15 @@ class MainActivity : CatimaAppCompatActivity(), CardAdapterListener {
         when (inputItem.itemId) {
             android.R.id.home -> {
                 onBackPressedDispatcher.onBackPressed()
+            }
+            R.id.action_cycle_layout -> {
+                val nextMode = (ModernDisplaySettings.getMode(this) + 1) % 3
+                ModernDisplaySettings.setMode(this, nextMode)
+                (contentMainBinding.list.layoutManager as? GridLayoutManager)?.spanCount =
+                    ModernDisplaySettings.getColumnCount(this)
+                mAdapter.notifyDataSetChanged()
+                invalidateOptionsMenu()
+                return true
             }
             R.id.action_display_options -> {
                 mAdapter.showDisplayOptionsDialog()
@@ -952,6 +973,8 @@ class MainActivity : CatimaAppCompatActivity(), CardAdapterListener {
     }
 
     companion object {
+        private object FavoritesTab
+        private const val ACTIVE_TAB_WITH_FAVORITES = "active_tab_with_favorites"
         private const val TAG = "Catima"
         const val RESTART_ACTIVITY_INTENT: String = "restart_activity_intent"
 

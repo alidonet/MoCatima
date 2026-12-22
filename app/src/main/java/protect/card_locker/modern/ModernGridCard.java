@@ -18,11 +18,11 @@ public final class ModernGridCard {
     private ModernGridCard() {}
 
     public static void bind(Context context, LoyaltyCard card, View root, boolean showNumber) {
-        int color = ColorUtils.setAlphaComponent(Utils.getHeaderColor(context, card), 255);
-        GradientDrawable background = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{ColorUtils.blendARGB(color, Color.WHITE, 0.10f), color,
-                        ColorUtils.blendARGB(color, Color.BLACK, 0.10f)});
-        root.findViewById(R.id.modern_card_background).setBackground(background);
+        bind(context, card, root, showNumber, false);
+    }
+
+    public static void bind(Context context, LoyaltyCard card, View root, boolean showNumber, boolean showNameBelow) {
+        root.findViewById(R.id.modern_card_background).setBackground(ModernCardBackground.create(context, card));
         Bitmap image = card.getImageThumbnail(context);
         ImageView photo = root.findViewById(R.id.modern_card_photo);
         View shade = root.findViewById(R.id.modern_photo_shade);
@@ -32,12 +32,17 @@ public final class ModernGridCard {
         shade.setVisibility(image != null ? View.VISIBLE : View.GONE);
         shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{0xAA000000, 0x22000000, 0xBB000000}));
-        int foreground = image != null || ColorUtils.calculateContrast(Color.WHITE, color)
-                >= ColorUtils.calculateContrast(Color.BLACK, color) ? Color.WHITE : Color.BLACK;
+        int foreground = image != null ? Color.WHITE : ModernCardBackground.textColor(context);
         TextView title = root.findViewById(R.id.store);
         TextView number = root.findViewById(R.id.cardId);
         title.setText(card.store);
         title.setTextColor(foreground);
+        title.setVisibility(!showNameBelow && image == null ? View.VISIBLE : View.GONE);
+        TextView below = root.findViewById(R.id.modern_card_name_below);
+        below.setText(card.store);
+        below.setTextColor(ModernCardBackground.textColor(context));
+        below.setVisibility(showNameBelow ? View.VISIBLE : View.GONE);
+        root.setContentDescription(!showNameBelow && image != null ? card.store : null);
         number.setText(card.cardId);
         number.setTextColor(ColorUtils.setAlphaComponent(foreground, 210));
         number.setVisibility(showNumber && !card.cardId.isEmpty() ? View.VISIBLE : View.GONE);

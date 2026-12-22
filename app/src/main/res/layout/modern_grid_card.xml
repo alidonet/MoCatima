@@ -9,126 +9,152 @@
     android:layout_marginEnd="6dp"
     android:layout_marginTop="6dp"
     android:layout_marginBottom="6dp"
-    app:cardCornerRadius="14dp"
+    app:cardCornerRadius="0dp"
+    app:cardBackgroundColor="@android:color/transparent"
     app:cardElevation="0dp"
     app:strokeWidth="0dp">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <View
-            android:id="@+id/modern_card_background"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:importantForAccessibility="no"
-            app:layout_constraintDimensionRatio="H,85.6:53.98"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent" />
-
-        <ImageView
-            android:id="@+id/modern_card_photo"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:contentDescription="@null"
-            android:importantForAccessibility="no"
-            android:visibility="gone"
-            app:layout_constraintStart_toStartOf="@id/modern_card_background"
-            app:layout_constraintEnd_toEndOf="@id/modern_card_background"
-            app:layout_constraintTop_toTopOf="@id/modern_card_background"
-            app:layout_constraintBottom_toBottomOf="@id/modern_card_background" />
-
-        <View
-            android:id="@+id/modern_photo_shade"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:importantForAccessibility="no"
-            android:visibility="gone"
-            app:layout_constraintStart_toStartOf="@id/modern_card_background"
-            app:layout_constraintEnd_toEndOf="@id/modern_card_background"
-            app:layout_constraintTop_toTopOf="@id/modern_card_background"
-            app:layout_constraintBottom_toBottomOf="@id/modern_card_background" />
-
-        <TextView
-            android:id="@+id/store"
-            android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/modern_card_surface"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
-            android:layout_marginEnd="8dp"
-            android:layout_marginTop="14dp"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            android:maxLines="2"
-            android:ellipsize="end"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/star"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/star"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:layout_marginTop="14dp"
-            android:layout_marginEnd="12dp"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
-            <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:contentDescription="@string/starred"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:srcCompat="@drawable/modern_star" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/archivedIcon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:layout_marginTop="6dp"
-            android:layout_marginEnd="12dp"
-            app:layout_constraintTop_toBottomOf="@id/star"
-            app:layout_constraintEnd_toEndOf="parent">
-            <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:contentDescription="@string/archived"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:srcCompat="@drawable/loyalty_card_icon_archived" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+        
+                <View
+                    android:id="@+id/modern_card_background"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:importantForAccessibility="no"
+                    app:layout_constraintDimensionRatio="H,85.6:53.98"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent" />
+        
+                <ImageView
+                    android:id="@+id/modern_card_photo"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone"
+                    app:layout_constraintStart_toStartOf="@id/modern_card_background"
+                    app:layout_constraintEnd_toEndOf="@id/modern_card_background"
+                    app:layout_constraintTop_toTopOf="@id/modern_card_background"
+                    app:layout_constraintBottom_toBottomOf="@id/modern_card_background" />
+        
+                <View
+                    android:id="@+id/modern_photo_shade"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone"
+                    app:layout_constraintStart_toStartOf="@id/modern_card_background"
+                    app:layout_constraintEnd_toEndOf="@id/modern_card_background"
+                    app:layout_constraintTop_toTopOf="@id/modern_card_background"
+                    app:layout_constraintBottom_toBottomOf="@id/modern_card_background" />
+        
+                <TextView
+                    android:id="@+id/store"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_marginTop="14dp"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/star"
+                    app:layout_constraintTop_toTopOf="parent" />
+        
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/star"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginEnd="12dp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent">
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:contentDescription="@string/starred"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:srcCompat="@drawable/modern_star" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+        
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/archivedIcon"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginEnd="12dp"
+                    app:layout_constraintTop_toBottomOf="@id/star"
+                    app:layout_constraintEnd_toEndOf="parent">
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:contentDescription="@string/archived"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:srcCompat="@drawable/loyalty_card_icon_archived" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+        
+                <TextView
+                    android:id="@+id/cardId"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginEnd="14dp"
+                    android:layout_marginBottom="14dp"
+                    android:textSize="11sp"
+                    android:fontFamily="monospace"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent" />
+        
+        
+                <ImageView
+                    android:id="@+id/selected_thumbnail"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:scaleType="center"
+                    android:background="@color/md_theme_dark_onSelected"
+                    android:visibility="gone"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:srcCompat="@drawable/ic_done" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </com.google.android.material.card.MaterialCardView>
         <TextView
-            android:id="@+id/cardId"
-            android:layout_width="0dp"
+            android:id="@+id/modern_card_name_below"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
-            android:layout_marginEnd="14dp"
-            android:layout_marginBottom="14dp"
-            android:textSize="11sp"
-            android:fontFamily="monospace"
+            android:layout_marginTop="4dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
             android:maxLines="1"
+            android:singleLine="true"
             android:ellipsize="end"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent" />
-
-
-        <ImageView
-            android:id="@+id/selected_thumbnail"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:contentDescription="@null"
-            android:importantForAccessibility="no"
-            android:scaleType="center"
-            android:background="@color/md_theme_dark_onSelected"
-            android:visibility="gone"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:srcCompat="@drawable/ic_done" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            android:visibility="gone" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

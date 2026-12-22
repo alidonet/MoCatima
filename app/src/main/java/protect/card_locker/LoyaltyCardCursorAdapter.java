@@ -115,7 +115,8 @@ public class LoyaltyCardCursorAdapter extends BaseCursorAdapter<LoyaltyCardCurso
         LoyaltyCard loyaltyCard = LoyaltyCard.fromCursor(mContext, inputCursor);
         if (inputHolder.getItemViewType() == ModernDisplaySettings.GRID) {
             ModernGridCard.bind(mContext, loyaltyCard, inputHolder.itemView,
-                    mLoyaltyCardListDisplayOptions.showingCardId());
+                    mLoyaltyCardListDisplayOptions.showingCardId(),
+                    mLoyaltyCardListDisplayOptions.showingNameBelowThumbnail());
         } else {
             bindCardDetails(inputHolder, loyaltyCard);
         }

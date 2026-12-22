@@ -10,6 +10,11 @@
         app:showAsAction="always|collapseActionView"
         android:visible="false"/>
     <item
+        android:id="@+id/action_cycle_layout"
+        android:title="@string/modern_display_mode"
+        android:icon="@drawable/ic_layout_cycle"
+        app:showAsAction="always"/>
+    <item
         android:id="@+id/action_display_options"
         android:title="@string/action_display_options"
         android:icon="@drawable/baseline_visibility_24"

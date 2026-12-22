@@ -4,4 +4,9 @@
     <string name="modern_classic">Классический</string>
     <string name="modern_list">Современный список</string>
     <string name="modern_grid">Современная сетка</string>
+    <string name="modern_favorites">Избранное</string>
+    <string name="modern_cycle_layout">Вид карточек: %1$s. Нажмите для переключения</string>
+    <string name="modern_next_media">Следующее изображение</string>
+    <string name="modern_previous_media">Предыдущее изображение</string>
+    <string name="modern_back">Назад</string>
 </resources>

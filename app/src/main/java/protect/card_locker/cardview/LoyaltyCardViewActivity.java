@@ -56,6 +56,7 @@ import protect.card_locker.cardimageview.LoyaltyCardImageViewActivity;
 import protect.card_locker.databinding.LoyaltyCardViewLayoutBinding;
 import protect.card_locker.preferences.Settings;
 import protect.card_locker.preferences.SettingsActivity;
+import protect.card_locker.modern.ModernDisplaySettings;
 import protect.card_locker.shared.ForegroundColorHelper;
 
 public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements BarcodeImageWriterResultCallback {
@@ -87,6 +88,7 @@ public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements 
     ImageView barcodeRenderTarget;
     LoyaltyCardImageNavigator cardNavigator = new LoyaltyCardImageNavigator(new ArrayList<>(), 0);
     private LoyaltyCardMainImageRenderer mainImageRenderer;
+    private ModernCardPresentation modernPresentation;
     private final LoyaltyCardViewDialogs dialogs = new LoyaltyCardViewDialogs();
     // Used only to seed the first navigator after recreation, before card data has been reloaded.
     private Integer restoredImageIndex = null;
@@ -109,7 +111,7 @@ public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements 
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (settings.useVolumeKeysForNavigation()) {
+        if (modernPresentation == null && settings.useVolumeKeysForNavigation()) {
             if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
                 if (initTime < (System.currentTimeMillis() - 1000)) {
                     navigateToAdjacentCard(AdjacentCardDirection.PREVIOUS);
@@ -126,6 +128,9 @@ public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements 
     }
 
     public void onMainImageTap() {
+        if (modernPresentation != null) {
+            return;
+        }
         // If we're in fullscreen, leave fullscreen
         if (isFullscreen) {
             setFullscreen(false);
@@ -315,6 +320,11 @@ public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements 
                 }
             }
         });
+
+        if (ModernDisplaySettings.isEnabled(this)) {
+            modernPresentation = new ModernCardPresentation(this, binding,
+                    () -> setMainImage(true, false), () -> setMainImage(false, false));
+        }
     }
 
     private SeekBar.OnSeekBarChangeListener setOnSeekBarChangeListenerUnifiedFunction() {
@@ -380,7 +390,7 @@ public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements 
     }
 
     private void navigateToAdjacentCard(AdjacentCardDirection direction) {
-        if (cardList == null || cardList.size() == 1) {
+        if (modernPresentation != null || cardList == null || cardList.size() == 1) {
             return;
         }
 
@@ -454,7 +464,11 @@ public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements 
         populateStateFromCurrentCard();
         showHideElementsForScreenSize();
         bindCardIdDescriptionInteractions();
-        applyCardStyling(window);
+        if (modernPresentation != null) {
+            modernPresentation.bind(loyaltyCard);
+        } else {
+            applyCardStyling(window);
+        }
         refreshDisplayedCardMedia();
 
         DBHelper.updateLoyaltyCardLastUsed(database, loyaltyCard.id);
@@ -482,6 +496,9 @@ public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements 
 
     @Override
     protected void onDestroy() {
+        if (mainImageRenderer != null) {
+            mainImageRenderer.cancelPending();
+        }
         if (database != null && database.isOpen()) {
             database.close();
         }
@@ -535,8 +552,8 @@ public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements 
         if (pause) {
             try {
                 nfcAdapter.enableReaderMode(this, tag -> {
-                    Snackbar snackbar = Snackbar.make(binding.container, R.string.nfc_blocked_while_viewing_card, Snackbar.LENGTH_LONG)
-                            .setAnchorView(binding.fabEdit)
+                    Snackbar snackbar = Snackbar.make(modernPresentation != null ? modernPresentation.getRoot() : binding.container, R.string.nfc_blocked_while_viewing_card, Snackbar.LENGTH_LONG)
+                            .setAnchorView(modernPresentation != null ? modernPresentation.getEditButton() : binding.fabEdit)
                             .setAction(R.string.change_settings, view -> {
                                 // Open settings activity
                                 Intent intent = new Intent(getApplicationContext(), SettingsActivity.class);
@@ -695,6 +712,11 @@ public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements 
             availableImageTypes.add(LoyaltyCardImageType.IMAGE_BACK);
         }
 
+        if (modernPresentation != null && frontImageBitmap == null && backImageBitmap == null
+                && loyaltyCard.getImageThumbnail(this) != null) {
+            availableImageTypes.add(LoyaltyCardImageType.ICON);
+        }
+
         // Card edits may remove barcode/front/back images, so keep the previously selected index in range.
         int initialIndex = cardNavigator.isEmpty()
                 ? (restoredImageIndex != null ? restoredImageIndex : 0)
@@ -706,6 +728,12 @@ public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements 
     }
 
     private void renderCurrentMainImage(boolean waitForResize) {
+        if (modernPresentation != null && cardNavigator.getCurrent() == LoyaltyCardImageType.ICON) {
+            mainImageRenderer.cancelPending();
+            modernPresentation.showThumbnail(loyaltyCard.getImageThumbnail(this));
+            modernPresentation.updateMedia(cardNavigator.getCurrent(), format);
+            return;
+        }
         mainImageRenderer.renderCurrent(
                 cardNavigator.getCurrent(),
                 frontImageBitmap,
@@ -718,8 +746,11 @@ public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements 
                 binding.mainImageDescription,
                 binding.mainCardView,
                 isFullscreen,
-                waitForResize
+                waitForResize || modernPresentation != null
         );
+        if (modernPresentation != null) {
+            modernPresentation.updateMedia(cardNavigator.getCurrent(), format);
+        }
     }
 
     private void syncFullscreenScalers() {
@@ -742,6 +773,9 @@ public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements 
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
+        if (modernPresentation != null) {
+            return false;
+        }
         getMenuInflater().inflate(R.menu.card_view_menu, menu);
 
         return super.onCreateOptionsMenu(menu);
@@ -749,6 +783,9 @@ public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements 
 
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
+        if (modernPresentation != null) {
+            return false;
+        }
         super.onPrepareOptionsMenu(menu);
 
         if (loyaltyCard != null) {
@@ -883,6 +920,10 @@ public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements 
     }
 
     private void updateMainImageUiState() {
+        if (modernPresentation != null) {
+            modernPresentation.updateNavigation(cardNavigator.canGoPrevious(), cardNavigator.canGoNext());
+            return;
+        }
         updateMainImagePreviousNextButtons();
         updateMainImageAccessibility();
     }
@@ -966,6 +1007,12 @@ public class LoyaltyCardViewActivity extends CatimaAppCompatActivity implements 
      * it even when the whole device does not fit cleanly in front of the reader.
      */
     private void setFullscreen(boolean enabled) {
+        if (modernPresentation != null) {
+            isFullscreen = false;
+            barcodeRenderTarget = binding.mainImage;
+            renderCurrentMainImage(true);
+            return;
+        }
         isFullscreen = enabled;
         ActionBar actionBar = getSupportActionBar();
 

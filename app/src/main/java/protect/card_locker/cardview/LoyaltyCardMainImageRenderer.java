@@ -15,11 +15,13 @@ import java.nio.charset.Charset;
 
 import protect.card_locker.*;
 import protect.card_locker.async.TaskHandler;
+import protect.card_locker.async.CompatCallable;
 
 final class LoyaltyCardMainImageRenderer {
     private final Context context;
     private final TaskHandler tasks = new TaskHandler();
     private final BarcodeImageWriterResultCallback barcodeCallback;
+    private int renderGeneration;
 
     LoyaltyCardMainImageRenderer(
             Context context,
@@ -27,6 +29,11 @@ final class LoyaltyCardMainImageRenderer {
     ) {
         this.context = context;
         this.barcodeCallback = barcodeCallback;
+    }
+
+    void cancelPending() {
+        renderGeneration++;
+        tasks.flushTaskList(TaskHandler.TYPE.BARCODE, true, false, false);
     }
 
     void renderCurrent(
@@ -43,6 +50,7 @@ final class LoyaltyCardMainImageRenderer {
             boolean isFullscreen,
             boolean waitForResize
     ) {
+        int requestId = ++renderGeneration;
         if (imageType == LoyaltyCardImageType.NONE) {
             // With no renderable media left, show the raw card ID instead of an empty card area.
             barcodeRenderTarget.setVisibility(View.GONE);
@@ -70,7 +78,8 @@ final class LoyaltyCardMainImageRenderer {
                         format,
                         barcodeEncoding,
                         !isFullscreen,
-                        isFullscreen
+                        isFullscreen,
+                        requestId
                 );
             } else {
                 drawBarcode(
@@ -80,7 +89,8 @@ final class LoyaltyCardMainImageRenderer {
                         format,
                         barcodeEncoding,
                         !isFullscreen,
-                        isFullscreen
+                        isFullscreen,
+                        requestId
                 );
             }
 
@@ -126,7 +136,8 @@ final class LoyaltyCardMainImageRenderer {
             CatimaBarcode format,
             Charset barcodeEncoding,
             boolean addPadding,
-            boolean isFullscreen
+            boolean isFullscreen,
+            int requestId
     ) {
         if (format == null) {
             return;
@@ -137,6 +148,10 @@ final class LoyaltyCardMainImageRenderer {
                 new ViewTreeObserver.OnGlobalLayoutListener() {
                     @Override
                     public void onGlobalLayout() {
+                        if (requestId == renderGeneration
+                                && (barcodeRenderTarget.getWidth() == 0 || barcodeRenderTarget.getHeight() == 0)) {
+                            return;
+                        }
                         barcodeRenderTarget.getViewTreeObserver().removeOnGlobalLayoutListener(this);
                         drawBarcode(
                                 barcodeRenderTarget,
@@ -145,7 +160,8 @@ final class LoyaltyCardMainImageRenderer {
                                 format,
                                 barcodeEncoding,
                                 addPadding,
-                                isFullscreen
+                                isFullscreen,
+                                requestId
                         );
                     }
                 });
@@ -158,8 +174,12 @@ final class LoyaltyCardMainImageRenderer {
             CatimaBarcode format,
             Charset barcodeEncoding,
             boolean addPadding,
-            boolean isFullscreen
+            boolean isFullscreen,
+            int requestId
     ) {
+        if (requestId != renderGeneration) {
+            return;
+        }
         // Barcodes are regenerated eagerly because zoom/fullscreen changes affect the output bitmap.
         tasks.flushTaskList(TaskHandler.TYPE.BARCODE, true, false, false);
         if (format == null) {
@@ -178,6 +198,24 @@ final class LoyaltyCardMainImageRenderer {
                 addPadding,
                 isFullscreen
         );
-        tasks.executeTask(TaskHandler.TYPE.BARCODE, barcodeWriter);
+        tasks.executeTask(TaskHandler.TYPE.BARCODE, new CompatCallable<Bitmap>() {
+            @Override
+            public Bitmap call() {
+                return barcodeWriter.call();
+            }
+
+            @Override
+            public void onPreExecute() {
+                barcodeWriter.onPreExecute();
+            }
+
+            @Override
+            public void onPostExecute(Object result) {
+                // A late barcode result must not replace a photo selected by a swipe.
+                if (requestId == renderGeneration) {
+                    barcodeWriter.onPostExecute(result);
+                }
+            }
+        });
     }
 }

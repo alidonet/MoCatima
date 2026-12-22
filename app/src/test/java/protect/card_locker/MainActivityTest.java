@@ -55,6 +55,52 @@ import java.util.function.BooleanSupplier;
 @RunWith(RobolectricTestRunner.class)
 public class MainActivityTest {
     private SharedPreferences prefs;
+    @Test
+    public void toolbarCyclesLayoutsAndPersistsMode() {
+        ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup();
+        MainActivity activity = controller.get();
+        MenuItem cycle = shadowOf(activity).getOptionsMenu().findItem(R.id.action_cycle_layout);
+        assertNotNull(cycle);
+        assertTrue(cycle.isVisible());
+        RecyclerView list = activity.findViewById(R.id.list);
+        int[] modes = {1, 2, 0};
+        for (int mode : modes) {
+            activity.onOptionsItemSelected(cycle);
+            assertEquals(mode, protect.card_locker.modern.ModernDisplaySettings.getMode(activity));
+            assertEquals(protect.card_locker.modern.ModernDisplaySettings.getColumnCount(activity),
+                    ((androidx.recyclerview.widget.GridLayoutManager) list.getLayoutManager()).getSpanCount());
+        }
+        activity.onOptionsItemSelected(cycle);
+        controller.recreate();
+        assertEquals(1, protect.card_locker.modern.ModernDisplaySettings.getMode(controller.get()));
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void favoritesTabFiltersCardsAndSurvivesResume() {
+        ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).create().start().resume();
+        MainActivity activity = controller.get();
+        SQLiteDatabase db = TestHelpers.getEmptyDb(activity).getWritableDatabase();
+        long favorite = DBHelper.insertLoyaltyCard(db, activity, "Favorite", "", null, null, BigDecimal.ZERO, null, "1", null, CatimaBarcode.fromBarcode(BarcodeFormat.UPC_A), StandardCharsets.UTF_8, Color.BLACK, 1, null, 0);
+        DBHelper.insertLoyaltyCard(db, activity, "Other", "", null, null, BigDecimal.ZERO, null, "2", null, CatimaBarcode.fromBarcode(BarcodeFormat.UPC_A), StandardCharsets.UTF_8, Color.BLACK, 0, null, 0);
+        controller.pause().resume();
+        TabLayout tabs = activity.findViewById(R.id.groups);
+        RecyclerView list = activity.findViewById(R.id.list);
+        assertEquals("Favorites", tabs.getTabAt(0).getText().toString());
+        tabs.selectTab(tabs.getTabAt(0));
+        assertEquals(1, list.getAdapter().getItemCount());
+        controller.pause().resume();
+        assertEquals(0, tabs.getSelectedTabPosition());
+        assertEquals(1, list.getAdapter().getItemCount());
+        DBHelper.updateLoyaltyCardStarStatus(db, activity, (int) favorite, 0);
+        controller.pause().resume();
+        assertEquals(0, list.getAdapter().getItemCount());
+        tabs.selectTab(tabs.getTabAt(1));
+        assertEquals(2, list.getAdapter().getItemCount());
+        controller.pause().stop().destroy();
+        db.close();
+    }
+
 
     @Test
     @LooperMode(LooperMode.Mode.PAUSED)
@@ -249,7 +295,7 @@ public class MainActivityTest {
         assertNotNull(menu);
 
         // The settings, import/export, groups, search and add button should be present
-        assertEquals(menu.size(), 7);
+        assertEquals(menu.size(), 8);
         assertEquals("Search", menu.findItem(R.id.action_search).getTitle().toString());
         assertEquals("Sort", menu.findItem(R.id.action_sort).getTitle().toString());
         assertEquals("Display options", menu.findItem(R.id.action_display_options).getTitle().toString());
@@ -432,39 +478,39 @@ public class MainActivityTest {
 
         TabLayout groupTabs = mainActivity.findViewById(R.id.groups);
 
-        // No group tabs by default
-        assertEquals(0, groupTabs.getTabCount());
+        // Favorites and All remain available without user groups
+        assertEquals(2, groupTabs.getTabCount());
 
-        // Having at least one group should create two tabs: One all and one for each group
+        // Favorites, All, then each user group
         DBHelper.insertGroup(database, mainActivity, "One");
         activityController.pause();
         activityController.resume();
-        assertEquals(2, groupTabs.getTabCount());
-        assertEquals("All", groupTabs.getTabAt(0).getText().toString());
-        assertEquals("One", groupTabs.getTabAt(1).getText().toString());
+        assertEquals(3, groupTabs.getTabCount());
+        assertEquals("All", groupTabs.getTabAt(1).getText().toString());
+        assertEquals("One", groupTabs.getTabAt(2).getText().toString());
 
         // Adding another group should have it added to the end
         DBHelper.insertGroup(database, mainActivity, "Alphabetical two");
         activityController.pause();
         activityController.resume();
-        assertEquals(3, groupTabs.getTabCount());
-        assertEquals("All", groupTabs.getTabAt(0).getText().toString());
-        assertEquals("One", groupTabs.getTabAt(1).getText().toString());
-        assertEquals("Alphabetical two", groupTabs.getTabAt(2).getText().toString());
+        assertEquals(4, groupTabs.getTabCount());
+        assertEquals("All", groupTabs.getTabAt(1).getText().toString());
+        assertEquals("One", groupTabs.getTabAt(2).getText().toString());
+        assertEquals("Alphabetical two", groupTabs.getTabAt(3).getText().toString());
 
         // Removing a group should also change the list
         DBHelper.deleteGroup(database, mainActivity, "Alphabetical two");
         activityController.pause();
         activityController.resume();
-        assertEquals(2, groupTabs.getTabCount());
-        assertEquals("All", groupTabs.getTabAt(0).getText().toString());
-        assertEquals("One", groupTabs.getTabAt(1).getText().toString());
+        assertEquals(3, groupTabs.getTabCount());
+        assertEquals("All", groupTabs.getTabAt(1).getText().toString());
+        assertEquals("One", groupTabs.getTabAt(2).getText().toString());
 
-        // Removing the last group should make the tabs disappear
+        // Removing the last group keeps Favorites and All
         DBHelper.deleteGroup(database, mainActivity, "One");
         activityController.pause();
         activityController.resume();
-        assertEquals(0, groupTabs.getTabCount());
+        assertEquals(2, groupTabs.getTabCount());
 
         database.close();
     }
@@ -525,7 +571,7 @@ public class MainActivityTest {
         assertEquals(2, list.getAdapter().getItemCount());
 
         // Switch to Group one
-        groupTabs.selectTab(groupTabs.getTabAt(1));
+        groupTabs.selectTab(groupTabs.getTabAt(2));
 
         activityController.pause();
         activityController.resume();
@@ -537,7 +583,7 @@ public class MainActivityTest {
         assertEquals(1, list.getAdapter().getItemCount());
 
         // Switch back to all groups
-        groupTabs.selectTab(groupTabs.getTabAt(0));
+        groupTabs.selectTab(groupTabs.getTabAt(1));
 
         assertEquals(View.GONE, helpSection.getVisibility());
         assertEquals(View.GONE, noMatchingCardsText.getVisibility());
@@ -557,7 +603,7 @@ public class MainActivityTest {
         assertEquals(1, list.getAdapter().getItemCount());
 
         // Switch to Group one
-        groupTabs.selectTab(groupTabs.getTabAt(1));
+        groupTabs.selectTab(groupTabs.getTabAt(2));
 
         activityController.pause();
         activityController.resume();
@@ -569,7 +615,7 @@ public class MainActivityTest {
         assertEquals(1, list.getAdapter().getItemCount());
 
         // Switch back to all groups
-        groupTabs.selectTab(groupTabs.getTabAt(0));
+        groupTabs.selectTab(groupTabs.getTabAt(1));
 
         assertEquals(View.GONE, helpSection.getVisibility());
         assertEquals(View.GONE, noMatchingCardsText.getVisibility());
@@ -589,7 +635,7 @@ public class MainActivityTest {
         assertEquals(1, list.getAdapter().getItemCount());
 
         // Switch to Group one
-        groupTabs.selectTab(groupTabs.getTabAt(1));
+        groupTabs.selectTab(groupTabs.getTabAt(2));
 
         activityController.pause();
         activityController.resume();
@@ -601,7 +647,7 @@ public class MainActivityTest {
         assertEquals(1, list.getAdapter().getItemCount());
 
         // Switch back to all groups
-        groupTabs.selectTab(groupTabs.getTabAt(0));
+        groupTabs.selectTab(groupTabs.getTabAt(1));
 
         assertEquals(View.GONE, helpSection.getVisibility());
         assertEquals(View.GONE, noMatchingCardsText.getVisibility());
@@ -627,7 +673,7 @@ public class MainActivityTest {
         assertEquals(1, list.getAdapter().getItemCount());
 
         // Switch to Group one
-        groupTabs.selectTab(groupTabs.getTabAt(1));
+        groupTabs.selectTab(groupTabs.getTabAt(2));
 
         activityController.pause();
         activityController.resume();
@@ -641,7 +687,7 @@ public class MainActivityTest {
         assertEquals(0, list.getAdapter().getItemCount());
 
         // Switch back to all groups
-        groupTabs.selectTab(groupTabs.getTabAt(0));
+        groupTabs.selectTab(groupTabs.getTabAt(1));
 
         assertEquals(View.GONE, helpSection.getVisibility());
         assertEquals(View.GONE, noMatchingCardsText.getVisibility());
@@ -667,7 +713,7 @@ public class MainActivityTest {
         assertEquals(0, list.getAdapter().getItemCount());
 
         // Switch to Group one
-        groupTabs.selectTab(groupTabs.getTabAt(1));
+        groupTabs.selectTab(groupTabs.getTabAt(2));
 
         activityController.pause();
         activityController.resume();
@@ -681,7 +727,7 @@ public class MainActivityTest {
         assertEquals(0, list.getAdapter().getItemCount());
 
         // Switch back to all groups
-        groupTabs.selectTab(groupTabs.getTabAt(0));
+        groupTabs.selectTab(groupTabs.getTabAt(1));
 
         assertEquals(View.GONE, helpSection.getVisibility());
         assertEquals(View.VISIBLE, noMatchingCardsText.getVisibility());
@@ -703,7 +749,7 @@ public class MainActivityTest {
         assertEquals(2, list.getAdapter().getItemCount());
 
         // Switch to Group one
-        groupTabs.selectTab(groupTabs.getTabAt(1));
+        groupTabs.selectTab(groupTabs.getTabAt(2));
 
         activityController.pause();
         activityController.resume();
@@ -717,7 +763,7 @@ public class MainActivityTest {
         assertEquals(1, list.getAdapter().getItemCount());
 
         // Switch back to all groups
-        groupTabs.selectTab(groupTabs.getTabAt(0));
+        groupTabs.selectTab(groupTabs.getTabAt(1));
 
         assertEquals(View.GONE, helpSection.getVisibility());
         assertEquals(View.GONE, noMatchingCardsText.getVisibility());
